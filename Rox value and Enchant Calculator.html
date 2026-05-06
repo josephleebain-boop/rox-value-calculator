@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROX Value Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f0c040;
+    --gold-dim: #b8902a;
+    --gold-light: #ffe082;
+    --bg-dark: #0d0a05;
+    --bg-mid: #1a1408;
+    --bg-card: #201a0c;
+    --bg-card2: #2a2010;
+    --border: #3d2f10;
+    --border-bright: #6b4f1a;
+    --text: #e8d8a0;
+    --text-dim: #9a8060;
+    --text-bright: #fff8e6;
+    --red: #e04040;
+    --green: #50c070;
+    --blue: #60a0e0;
+    --purple: #c060e0;
+    --accent: #ff9020;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-dark);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(180,120,20,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(180,80,20,0.06) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,200,60,0.03) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,200,60,0.03) 40px);
+  }
+
+  header {
+    text-align: center;
+    padding: 36px 20px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(to bottom, rgba(30,20,5,0.9), transparent);
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 2px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+  .logo-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(240,192,64,0.5), 0 2px 4px rgba(0,0,0,0.8);
+    letter-spacing: 0.12em;
+  }
+  .logo-sub {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .creator-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 4px 12px;
+    border: 1px solid rgba(240,192,64,0.25);
+    border-radius: 999px;
+    background: rgba(240,192,64,0.06);
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .creator-mark span {
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .app-footer {
+    max-width: 900px;
+    margin: 0 auto 26px;
+    padding: 0 20px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .app-footer span {
+    color: var(--gold-light);
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+  }
+
+  /* TABS */
+  .tab-bar {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: 24px 20px 0;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .tab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    padding: 10px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .tab-btn:first-child { border-radius: 6px 0 0 0; border-right: none; }
+  .tab-btn:last-child { border-radius: 0 6px 0 0; }
+  .tab-btn:hover { color: var(--gold); background: var(--bg-card2); }
+  .tab-btn.active {
+    color: var(--gold);
+    background: var(--bg-card2);
+    border-bottom-color: var(--bg-card2);
+  }
+  .tab-btn.active::after {
+    content: '';
+    position: absolute; bottom: -1px; left: 0; right: 0; height: 2px;
+    background: var(--gold);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card + .card {
+    border-top: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 0;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--gold-light);
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border-bright), transparent);
+  }
+
+  /* FORM ELEMENTS */
+  label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-bright);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, select:focus { border-color: var(--gold-dim); }
+  select option { background: var(--bg-card); }
+
+  .field-group { margin-bottom: 14px; }
+  .row { display: grid; gap: 14px; }
+  .row-2 { grid-template-columns: 1fr 1fr; }
+  .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, var(--gold-dim), #7a5010);
+    border: 1px solid var(--gold-dim);
+    color: var(--text-bright);
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    padding: 10px 22px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: linear-gradient(135deg, var(--gold), #9a6818); box-shadow: 0 0 16px rgba(240,192,64,0.3); }
+  .btn-danger { background: linear-gradient(135deg, #8a2020, #5a1010); border-color: #8a2020; }
+  .btn-danger:hover { background: linear-gradient(135deg, #c03030, #8a2020); box-shadow: 0 0 16px rgba(200,50,50,0.3); }
+  .btn-sm { padding: 6px 14px; font-size: 0.72rem; }
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--border);
+    color: var(--text-dim);
+  }
+  .btn-ghost:hover { border-color: var(--gold-dim); color: var(--gold); box-shadow: none; }
+
+  /* MODE TOGGLE */
+  .mode-toggle {
+    display: flex;
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    width: fit-content;
+  }
+  .mode-btn {
+    background: none; border: none;
+    color: var(--text-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-btn.active { background: var(--gold-dim); color: var(--text-bright); }
+
+  /* CITY RATES TABLE */
+  .city-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .city-card {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .city-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.82rem;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+  }
+  .city-meta { font-size: 0.75rem; color: var(--text-dim); margin-bottom: 8px; }
+
+  /* RESULTS */
+  .result-box {
+    background: var(--bg-dark);
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 20px;
+    display: none;
+  }
+  .result-box.show { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .result-stat {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .result-stat:last-child { border-bottom: none; }
+  .result-stat .key { color: var(--text-dim); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .result-stat .val { color: var(--text-bright); font-weight: 600; }
+  .val-gold { color: var(--gold); }
+  .val-green { color: var(--green); }
+  .val-red { color: var(--red); }
+  .val-blue { color: var(--blue); }
+
+  /* RANKING TABLE */
+  .ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    font-size: 0.88rem;
+  }
+  .ranking-table th {
+    font-family: 'Cinzel', serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .ranking-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .ranking-table tr:last-child td { border-bottom: none; }
+  .ranking-table tr:hover td { background: rgba(240,192,64,0.04); }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    font-weight: 900;
+  }
+  .rank-1 { background: rgba(240,192,64,0.2); color: var(--gold); border: 1px solid var(--gold); }
+  .rank-2 { background: rgba(160,160,180,0.15); color: #c0c0d0; border: 1px solid #707080; }
+  .rank-3 { background: rgba(180,100,40,0.15); color: #c08060; border: 1px solid #906040; }
+  .rank-other { background: rgba(255,255,255,0.05); color: var(--text-dim); border: 1px solid var(--border); }
+  .cheapest-tag {
+    display: inline-block;
+    background: rgba(80,192,112,0.15);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-left: 6px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  /* AI SUMMARY */
+  .ai-summary {
+    background: linear-gradient(135deg, rgba(30,20,5,0.8), rgba(40,28,10,0.8));
+    border: 1px solid var(--border-bright);
+    border-left: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin-top: 18px;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--text);
+    position: relative;
+  }
+  .ai-summary::before {
+    content: '✦ AI INSIGHT';
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold-dim);
+    margin-bottom: 8px;
+  }
+
+  /* PACK CALCULATOR */
+  .pack-list { display: flex; flex-direction: column; gap: 12px; }
+  .pack-item {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    position: relative;
+  }
+  .remove-btn {
+    position: absolute; top: 10px; right: 10px;
+    background: none; border: none;
+    color: var(--text-dim); cursor: pointer; font-size: 1.1rem;
+    transition: color 0.2s;
+  }
+  .remove-btn:hover { color: var(--red); }
+
+  .item-reward-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .item-reward-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border-bright), transparent);
+    margin: 20px 0;
+  }
+
+  .info-chip {
+    display: inline-block;
+    background: rgba(240,192,64,0.1);
+    border: 1px solid var(--border-bright);
+    color: var(--text-dim);
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+  }
+
+  .flex-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mt { margin-top: 14px; }
+  .mb { margin-bottom: 14px; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .row-2, .row-3 { grid-template-columns: 1fr; }
+    .city-grid { grid-template-columns: 1fr 1fr; }
+    .item-reward-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-title">⚔ ROX Value Calculator</div>
+  <div class="logo-sub">Ragnarok X · Market Intelligence Tool</div>
+  <div class="creator-mark">Made by <span>DarkeyMon™</span></div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('enchant', this)">Enchant Crystal Cost</button>
+  <button class="tab-btn" onclick="switchTab('pack', this)">Pack / Cash Value</button>
+</div>
+
+<!-- ===== ENCHANT TAB ===== -->
+<div id="tab-enchant" class="tab-panel active">
+<div class="container">
+  <div class="card">
+
+    <div class="section-title">Calculator Mode</div>
+    <div class="mode-toggle">
+      <button class="mode-btn active" onclick="setMode('simple', this)">Simple</button>
+      <button class="mode-btn" onclick="setMode('range', this)">Range</button>
+    </div>
+
+    <div id="simple-fields">
+      <div class="field-group">
+        <label>Target Enchant Level (from Level 0)</label>
+        <select id="simple-target">
+          <option value="">— Select Target Level —</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="range-fields" style="display:none;">
+      <div class="row row-2">
+        <div class="field-group">
+          <label>Current Level</label>
+          <select id="range-current">
+            <option value="">— Current —</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Target Level</label>
+          <select id="range-target">
+            <option value="">— Target —</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section-title">City Crystal Rates</div>
+    <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:14px;">Enter the current market price in crystals per material for each city. Rates are saved automatically.</p>
+
+    <div class="city-grid" id="city-grid"></div>
+
+    <div class="flex-row mt">
+      <button class="btn" onclick="calcEnchant()">⚡ Calculate</button>
+      <button class="btn btn-danger btn-sm" onclick="clearRates()">Clear Saved Rates</button>
+    </div>
+
+    <div class="result-box" id="enchant-result">
+      <div class="section-title">Results</div>
+      <div id="enchant-stats"></div>
+      <table class="ranking-table" id="enchant-ranking"></table>
+      <div class="ai-summary" id="enchant-summary"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== PACK TAB ===== -->
+<div id="tab-pack" class="tab-panel">
+<div class="container">
+  <div class="card">
+
+    <div class="section-title">Global Settings</div>
+    <div class="row row-2">
+      <div class="field-group">
+        <label>Marketplace Tax for Diamond Conversion (%)</label>
+        <input type="number" id="tax-rate" value="10" min="0" max="100" step="0.1">
+      </div>
+      <div class="field-group">
+        <label>Diamond → Crystal Rate (gross per diamond)</label>
+        <input type="number" id="dia-crystal" value="20" min="1" step="0.1">
+      </div>
+    </div>
+    <p style="font-size:0.8rem; color:var(--text-dim); margin-top:4px;">Diamonds are converted to crystals using the marketplace tax. Item rewards are treated as direct-use value, so no tax is deducted from item values.</p>
+
+    <div class="divider"></div>
+    <div class="section-title">Default Diamond Top-Up Comparison</div>
+    <div class="row row-2">
+      <div class="field-group">
+        <label>Comparison Mode</label>
+        <select id="topup-mode">
+          <option value="auto" selected>Auto-match pack USD to diamond top-up</option>
+          <option value="selected">Use selected diamond top-up</option>
+          <option value="off">Do not compare diamond top-up</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Selected Diamond Top-Up</label>
+        <select id="default-topup-tier">
+          <option value="0.99|600">$0.99 — 600 diamonds</option>
+          <option value="4.99|3000">$4.99 — 3,000 diamonds</option>
+          <option value="14.99|9800">$14.99 — 9,800 diamonds</option>
+          <option value="29.99|19800">$29.99 — 19,800 diamonds</option>
+          <option value="49.99|32800" selected>$49.99 — 32,800 diamonds</option>
+          <option value="99.99|64800">$99.99 — 64,800 diamonds</option>
+        </select>
+      </div>
+    </div>
+    <p style="font-size:0.8rem; color:var(--text-dim); margin-top:4px;">The first top-up gift is ignored. In Auto mode, a custom $49.99 pack is automatically compared against the $49.99 diamond top-up.</p>
+
+    <div class="divider"></div>
+    <div class="section-title">Custom Packs</div>
+
+    <div class="pack-list" id="pack-list"></div>
+
+    <div class="flex-row mt mb">
+      <button class="btn btn-ghost" onclick="addPack()">+ Add Pack</button>
+    </div>
+
+    <div class="flex-row">
+      <button class="btn" onclick="calcPacks()">⚡ Calculate Pack Value</button>
+    </div>
+
+    <div class="result-box" id="pack-result">
+      <div class="section-title">Pack Ranking</div>
+      <table class="ranking-table" id="pack-ranking"></table>
+      <div class="ai-summary" id="pack-summary"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<footer class="app-footer">
+  ROX Value Calculator · Made by <span>DarkeyMon™</span>
+</footer>
+
+<script>
+// =============================
+// DATA
+// =============================
+const ENCHANT_EXP = {
+  2:10, 3:30, 4:60, 5:100, 6:150, 7:250,
+  8:400, 9:600, 10:850, 11:1150, 12:1550,
+  13:2050, 14:2800, 15:3800, 16:5050,
+  17:6550, 18:8300, 19:10300, 20:12550
+};
+
+// matsPerExp means how many enchant materials are needed to gain 1 Enchant EXP.
+// Example: Prontera = 30 materials for 1 EXP, Izlude = 2 materials for 1 EXP.
+const CITIES = [
+  { id:'prontera', name:'Prontera', matsPerExp: 30 },
+  { id:'izlude',   name:'Izlude',   matsPerExp: 2  },
+  { id:'morroc',   name:'Morroc',   matsPerExp: 1  },
+  { id:'alberta',  name:'Alberta',  matsPerExp: 0.5 },
+  { id:'payon',    name:'Payon',    matsPerExp: 0.25 },
+  { id:'geffen',   name:'Geffen',   matsPerExp: 0.125 },
+];
+
+const DIAMOND_TOPUPS = [
+  { usd: 0.99, diamonds: 600 },
+  { usd: 4.99, diamonds: 3000 },
+  { usd: 14.99, diamonds: 9800 },
+  { usd: 29.99, diamonds: 19800 },
+  { usd: 49.99, diamonds: 32800 },
+  { usd: 99.99, diamonds: 64800 },
+];
+
+const LEVELS = Object.keys(ENCHANT_EXP).map(Number); // 2..20
+let currentMode = 'simple';
+let packCount = 0;
+
+// =============================
+// INIT
+// =============================
+function init() {
+  // Populate level selects
+  const targets = [
+    document.getElementById('simple-target'),
+    document.getElementById('range-target'),
+  ];
+  const currentSel = document.getElementById('range-current');
+
+  LEVELS.forEach(lv => {
+    targets.forEach(s => {
+      const o = new Option(`Level ${lv}`, lv);
+      s.appendChild(o);
+    });
+  });
+
+  // range-current goes 1 less (can't be same as max target, 1..19)
+  for (let lv = 1; lv <= 19; lv++) {
+    currentSel.appendChild(new Option(`Level ${lv}`, lv));
+  }
+
+  // Build city grid
+  const grid = document.getElementById('city-grid');
+  CITIES.forEach(c => {
+    const saved = localStorage.getItem(`rox_rate_${c.id}`) || '';
+    grid.innerHTML += `
+      <div class="city-card">
+        <div class="city-name">${c.name}</div>
+        <div class="city-meta">${c.matsPerExp} material(s) / EXP</div>
+        <label>Crystal Price per Material</label>
+        <input type="number" id="rate-${c.id}" value="${saved}" min="0" step="0.01"
+               placeholder="e.g. 27500"
+               oninput="saveRate('${c.id}')">
+      </div>`;
+  });
+
+  // Default pack
+  addPack();
+}
+
+// =============================
+// ENCHANT CALCULATOR
+// =============================
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('simple-fields').style.display = mode === 'simple' ? '' : 'none';
+  document.getElementById('range-fields').style.display  = mode === 'range'  ? '' : 'none';
+  document.getElementById('enchant-result').classList.remove('show');
+}
+
+function saveRate(cityId) {
+  const val = document.getElementById('rate-' + cityId).value;
+  if (val !== '') localStorage.setItem(`rox_rate_${cityId}`, val);
+  else localStorage.removeItem(`rox_rate_${cityId}`);
+}
+
+function clearRates() {
+  CITIES.forEach(c => {
+    localStorage.removeItem(`rox_rate_${c.id}`);
+    document.getElementById(`rate-${c.id}`).value = '';
+  });
+}
+
+function calcEnchant() {
+  // Determine required EXP
+  let requiredEXP = 0;
+  let fromLv, toLv;
+
+  if (currentMode === 'simple') {
+    toLv = parseInt(document.getElementById('simple-target').value);
+    if (!toLv) return alert('Please select a target level.');
+    fromLv = 0;
+
+    // Simple mode calculates the total EXP needed from Level 0 to the target level.
+    // ENCHANT_EXP[lv] is the EXP needed to reach that level from the previous level.
+    for (let lv = 1; lv <= toLv; lv++) {
+      requiredEXP += ENCHANT_EXP[lv] || 0;
+    }
+  } else {
+    fromLv = parseInt(document.getElementById('range-current').value);
+    toLv   = parseInt(document.getElementById('range-target').value);
+    if (!fromLv || !toLv) return alert('Please select both levels.');
+    if (toLv <= fromLv) return alert('Target level must be higher than current level.');
+    for (let lv = fromLv + 1; lv <= toLv; lv++) {
+      requiredEXP += ENCHANT_EXP[lv] || 0;
+    }
+  }
+
+  // Gather city rates and compute costs
+  const results = [];
+  CITIES.forEach(c => {
+    const rateVal = parseFloat(document.getElementById(`rate-${c.id}`).value);
+    if (isNaN(rateVal) || rateVal <= 0) return;
+    const materialsPerEXP = c.matsPerExp;
+    const exactMaterialsNeeded = requiredEXP * materialsPerEXP;
+    const materialsNeeded = Math.ceil(exactMaterialsNeeded);
+    const totalCrystalCost = materialsNeeded * rateVal;
+    const crystalPerEXP = totalCrystalCost / requiredEXP;
+    results.push({
+      city: c.name,
+      materialsPerEXP,
+      rate: rateVal,
+      crystalPerEXP,
+      totalCrystalCost,
+      materialsNeeded,
+      exactMaterialsNeeded,
+    });
+  });
+
+  if (results.length === 0) return alert('Please enter at least one city crystal rate.');
+  results.sort((a, b) => a.totalCrystalCost - b.totalCrystalCost);
+  const cheapest = results[0];
+
+  // Render stats
+  const statsEl = document.getElementById('enchant-stats');
+  statsEl.innerHTML = `
+    <div class="result-stat">
+      <span class="key">Mode</span>
+      <span class="val">Level ${fromLv} → Level ${toLv}</span>
+    </div>
+    <div class="result-stat">
+      <span class="key">Required Enchant EXP</span>
+      <span class="val val-gold">${requiredEXP.toLocaleString()}</span>
+    </div>
+  `;
+
+  // Render ranking table
+  const rankEl = document.getElementById('enchant-ranking');
+  rankEl.innerHTML = `
+    <tr>
+      <th>#</th>
+      <th>City</th>
+      <th>Materials / EXP</th>
+      <th>Total Materials Needed</th>
+      <th>Cost / EXP</th>
+      <th>Total Crystals</th>
+      <th>Savings vs Cheapest</th>
+    </tr>
+    ${results.map((r, i) => {
+      const saving = r.totalCrystalCost - cheapest.totalCrystalCost;
+      const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other';
+      return `<tr>
+        <td><span class="rank-badge ${rankClass}">${i+1}</span></td>
+        <td style="color:var(--text-bright)">
+          ${r.city}
+          ${i === 0 ? '<span class="cheapest-tag">Cheapest</span>' : ''}
+        </td>
+        <td style="color:var(--text-dim)">${r.materialsPerEXP.toLocaleString(undefined,{maximumFractionDigits:3})}</td>
+        <td style="color:var(--blue)">${r.materialsNeeded.toLocaleString()}</td>
+        <td style="color:var(--text-dim)">${r.crystalPerEXP.toLocaleString(undefined,{maximumFractionDigits:3})}</td>
+        <td style="color:${i===0?'var(--green)':'var(--text-bright)'}; font-weight:700">
+          ${Math.ceil(r.totalCrystalCost).toLocaleString()}
+        </td>
+        <td style="color:${i===0?'var(--text-dim)':'var(--red)'}">
+          ${i===0 ? '—' : '+' + Math.ceil(saving).toLocaleString()}
+        </td>
+      </tr>`;
+    }).join('')}
+  `;
+
+  // AI summary
+  const second = results[1];
+  let summary = generateEnchantSummary(results, cheapest, second, requiredEXP, fromLv, toLv, currentMode);
+  document.getElementById('enchant-summary').textContent = summary;
+
+  document.getElementById('enchant-result').classList.add('show');
+}
+
+function generateEnchantSummary(results, cheapest, second, exp, fromLv, toLv, mode) {
+  const modeStr = mode === 'simple'
+    ? `going from Level 0 to Level ${toLv}`
+    : `going from Level ${fromLv} to Level ${toLv}`;
+
+  let msg = `For ${modeStr}, you need a total of ${exp.toLocaleString()} Enchant EXP. `;
+  msg += `Based on your entered market rates, ${cheapest.city} is currently the most cost-efficient city, `;
+  msg += `costing approximately ${Math.ceil(cheapest.totalCrystalCost).toLocaleString()} crystals in total. `;
+
+  if (second) {
+    const diff = Math.ceil(second.totalCrystalCost - cheapest.totalCrystalCost);
+    msg += `The next cheapest option is ${second.city}, which costs ${diff.toLocaleString()} more crystals. `;
+  }
+
+  // Material efficiency analysis
+  if (cheapest.materialsPerEXP <= 1) {
+    msg += `${cheapest.city} is material-efficient because it needs only ${cheapest.materialsPerEXP} material(s) per 1 EXP. `;
+  } else {
+    msg += `${cheapest.city} needs ${cheapest.materialsPerEXP} material(s) per 1 EXP, so it may require more materials, but it can still be cheaper if the market price per material is low enough. `;
+  }
+
+  const expensive = results[results.length - 1];
+  if (expensive && expensive.city !== cheapest.city) {
+    msg += `Avoid ${expensive.city} for this enchant — it is the most expensive option at ${Math.ceil(expensive.totalCrystalCost).toLocaleString()} crystals based on current rates.`;
+  }
+
+  return msg;
+}
+
+// =============================
+// PACK CALCULATOR
+// =============================
+function addPack() {
+  packCount++;
+  const id = packCount;
+  const div = document.createElement('div');
+  div.className = 'pack-item';
+  div.id = `pack-${id}`;
+  div.innerHTML = `
+    <button class="remove-btn" onclick="removePack(${id})" title="Remove">✕</button>
+    <div class="row row-3 mb">
+      <div class="field-group">
+        <label>Pack Name</label>
+        <input type="text" id="pname-${id}" placeholder="e.g. Starter Bundle">
+      </div>
+      <div class="field-group">
+        <label>USD Price</label>
+        <input type="number" id="pusd-${id}" placeholder="e.g. 9.99" min="0" step="0.01">
+      </div>
+      <div class="field-group">
+        <label>Diamonds Included</label>
+        <input type="number" id="pdia-${id}" placeholder="e.g. 300" min="0" step="1">
+      </div>
+    </div>
+    <div class="row row-2 mb">
+      <div class="field-group">
+        <label>Direct Crystals Included</label>
+        <input type="number" id="pcrys-${id}" placeholder="e.g. 5000" min="0" step="1">
+      </div>
+    </div>
+    <div class="section-title" style="margin-top:10px;">Item Rewards</div>
+    <div class="item-reward-list" id="items-${id}"></div>
+    <button class="btn btn-ghost btn-sm mt" onclick="addItem(${id})">+ Add Item</button>
+  `;
+  document.getElementById('pack-list').appendChild(div);
+}
+
+function removePack(id) {
+  const el = document.getElementById(`pack-${id}`);
+  if (el) el.remove();
+}
+
+let itemCount = 0;
+function addItem(packId) {
+  itemCount++;
+  const ic = itemCount;
+  const div = document.createElement('div');
+  div.className = 'item-reward-row';
+  div.id = `irow-${ic}`;
+  div.innerHTML = `
+    <div class="field-group" style="margin:0">
+      <label>Item Name</label>
+      <input type="text" id="iname-${ic}" placeholder="e.g. Geffen Stone">
+    </div>
+    <div class="field-group" style="margin:0">
+      <label>Quantity</label>
+      <input type="number" id="iqty-${ic}" placeholder="0" min="0" step="1">
+    </div>
+    <div class="field-group" style="margin:0">
+      <label>Unit Crystal Value</label>
+      <input type="number" id="iunitcrys-${ic}" placeholder="0" min="0" step="1">
+    </div>
+    <button style="align-self:flex-end; margin-bottom:14px;" class="btn btn-ghost btn-sm" onclick="document.getElementById('irow-${ic}').remove()">✕</button>
+  `;
+  document.getElementById(`items-${packId}`).appendChild(div);
+}
+
+function getSelectedTopUp() {
+  const value = document.getElementById('default-topup-tier').value;
+  const [usd, diamonds] = value.split('|').map(Number);
+  return { usd, diamonds };
+}
+
+function createDiamondTopUpPack(topup, tax, diaRate) {
+  const diaResale = topup.diamonds * diaRate * (1 - tax);
+  return {
+    name: `$${topup.usd.toFixed(2)} Diamond Top-Up`,
+    usd: topup.usd,
+    dia: topup.diamonds,
+    crys: 0,
+    diaResale,
+    itemUseVal: 0,
+    totalCrystalEquiv: diaResale,
+    perUSD: topup.usd > 0 ? diaResale / topup.usd : 0,
+    isDefaultTopup: true,
+  };
+}
+
+function findMatchingTopUp(usd) {
+  return DIAMOND_TOPUPS.find(t => Math.abs(t.usd - usd) < 0.01);
+}
+
+function addDefaultTopUpComparisons(packs, tax, diaRate) {
+  const mode = document.getElementById('topup-mode').value;
+  if (mode === 'off') return;
+
+  const topupsToAdd = new Map();
+
+  if (mode === 'auto') {
+    packs.forEach(pack => {
+      const match = findMatchingTopUp(pack.usd);
+      if (match) topupsToAdd.set(match.usd.toFixed(2), match);
+    });
+  }
+
+  // If Auto mode cannot find a matching USD tier, fall back to the selected tier.
+  if (mode === 'selected' || topupsToAdd.size === 0) {
+    const selected = getSelectedTopUp();
+    topupsToAdd.set(selected.usd.toFixed(2), selected);
+  }
+
+  topupsToAdd.forEach(topup => {
+    packs.push(createDiamondTopUpPack(topup, tax, diaRate));
+  });
+}
+
+function calcPacks() {
+  const taxInput = parseFloat(document.getElementById('tax-rate').value);
+  const tax = Number.isFinite(taxInput) ? taxInput / 100 : 0.10;
+  const diaRateInput = parseFloat(document.getElementById('dia-crystal').value);
+  const diaRate = Number.isFinite(diaRateInput) ? diaRateInput : 20;
+
+  const packs = [];
+  document.querySelectorAll('.pack-item').forEach(el => {
+    const id = el.id.replace('pack-', '');
+    const rawName = document.getElementById(`pname-${id}`).value.trim();
+    const name  = rawName || `Pack ${id}`;
+    const usd   = parseFloat(document.getElementById(`pusd-${id}`).value) || 0;
+    const dia   = parseFloat(document.getElementById(`pdia-${id}`).value) || 0;
+    const crys  = parseFloat(document.getElementById(`pcrys-${id}`).value) || 0;
+
+    // Diamond resale
+    const diaResale = dia * diaRate * (1 - tax);
+
+    // Item rewards are treated as direct-use value and are not taxed.
+    let itemUseVal = 0;
+    el.querySelectorAll('.item-reward-row').forEach(row => {
+      const rowId = row.id.replace('irow-', '');
+      const qty = parseFloat(document.getElementById(`iqty-${rowId}`)?.value) || 0;
+      const unitCrystalValue = parseFloat(document.getElementById(`iunitcrys-${rowId}`)?.value) || 0;
+      itemUseVal += qty * unitCrystalValue;
+    });
+
+    // Ignore the initial blank custom pack, but keep any pack where the user entered a name or value.
+    const isBlankCustomPack = !rawName && usd <= 0 && dia <= 0 && crys <= 0 && itemUseVal <= 0;
+    if (isBlankCustomPack) return;
+
+    const totalCrystalEquiv = crys + diaResale + itemUseVal;
+    const perUSD = usd > 0 ? totalCrystalEquiv / usd : 0;
+
+    packs.push({ name, usd, dia, crys, totalCrystalEquiv, perUSD,
+                 diaResale, itemUseVal, isDefaultTopup: false });
+  });
+
+  addDefaultTopUpComparisons(packs, tax, diaRate);
+
+  if (packs.length === 0) return alert('Please add at least one pack or enable the diamond top-up comparison.');
+  packs.sort((a, b) => b.perUSD - a.perUSD);
+
+  const best = packs[0];
+  const rankEl = document.getElementById('pack-ranking');
+  rankEl.innerHTML = `
+    <tr>
+      <th>#</th>
+      <th>Pack Name</th>
+      <th>USD</th>
+      <th>Diamond Net Value</th>
+      <th>Direct Crystals</th>
+      <th>Item Use Value</th>
+      <th>Total Value</th>
+      <th>Value / USD</th>
+    </tr>
+    ${packs.map((p, i) => {
+      const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : 'rank-other';
+      return `<tr>
+        <td><span class="rank-badge ${rankClass}">${i+1}</span></td>
+        <td style="color:var(--text-bright)">
+          ${p.name}
+          ${p.isDefaultTopup ? '<span class="info-chip">Default Compare</span>' : ''}
+          ${i===0 ? '<span class="cheapest-tag">Best Value</span>' : ''}
+        </td>
+        <td style="color:var(--text-dim)">$${p.usd.toFixed(2)}</td>
+        <td style="color:var(--blue)">${Math.round(p.diaResale).toLocaleString()}</td>
+        <td style="color:var(--text-dim)">${Math.round(p.crys).toLocaleString()}</td>
+        <td style="color:var(--text-dim)">${Math.round(p.itemUseVal).toLocaleString()}</td>
+        <td style="color:${i===0?'var(--green)':'var(--text-bright)'}; font-weight:700">
+          ${Math.round(p.totalCrystalEquiv).toLocaleString()}
+        </td>
+        <td style="color:${i===0?'var(--gold)':'var(--text-bright)'}; font-weight:700">
+          ${Math.round(p.perUSD).toLocaleString()} /USD
+        </td>
+      </tr>`;
+    }).join('')}
+  `;
+
+  // Summary
+  document.getElementById('pack-summary').textContent = generatePackSummary(packs, best, tax, diaRate);
+  document.getElementById('pack-result').classList.add('show');
+}
+
+function generatePackSummary(packs, best, tax, diaRate) {
+  const netDiamondRate = diaRate * (1 - tax);
+  let msg = `Based on your inputs, "${best.name}" offers the best overall value at approximately ${Math.round(best.perUSD).toLocaleString()} crystals per USD spent. `;
+
+  const defaultTopups = packs.filter(p => p.isDefaultTopup);
+  const customPacks = packs.filter(p => !p.isDefaultTopup);
+
+  if (defaultTopups.length > 0) {
+    msg += `Diamond top-up comparison is enabled by default. Diamond value is calculated at ${diaRate.toLocaleString()} crystals per diamond before tax, or ${netDiamondRate.toLocaleString(undefined,{maximumFractionDigits:2})} crystals per diamond after ${(tax*100).toFixed(1)}% marketplace tax. First top-up gifts are ignored. `;
+  }
+
+  if (customPacks.some(p => p.itemUseVal > 0)) {
+    msg += `Item rewards are counted as direct-use value, so no marketplace tax is deducted from those item values. `;
+  }
+
+  if (defaultTopups.length > 0 && customPacks.length > 0) {
+    customPacks.forEach(custom => {
+      const matchingTopup = defaultTopups.find(t => Math.abs(t.usd - custom.usd) < 0.01) || defaultTopups[0];
+      const diff = Math.round(custom.totalCrystalEquiv - matchingTopup.totalCrystalEquiv);
+      const absDiff = Math.abs(diff).toLocaleString();
+      if (diff > 0) {
+        msg += `Compared with ${matchingTopup.name}, "${custom.name}" is better by ${absDiff} crystals. `;
+      } else if (diff < 0) {
+        msg += `Compared with ${matchingTopup.name}, "${custom.name}" is worse by ${absDiff} crystals. `;
+      } else {
+        msg += `Compared with ${matchingTopup.name}, "${custom.name}" has the same crystal value. `;
+      }
+    });
+  } else if (packs.length > 1) {
+    const worst = packs[packs.length - 1];
+    msg += `"${worst.name}" ranks last at ${Math.round(worst.perUSD).toLocaleString()} crystals per USD. `;
+  }
+
+  msg += `Use this as a value comparison tool: diamonds are treated as convertible crystal value, while pack items are treated as items you will actually use.`;
+  return msg;
+}
+
+// =============================
+// BOOTSTRAP
+// =============================
+init();
+</script>
+</body>
+</html>
